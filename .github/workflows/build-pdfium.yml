@@ -20,7 +20,7 @@ jobs:
         run: msbuild PDFQFZ.sln /t:Restore /p:PdfiumOnly=true
 
       - name: Build (PdfiumViewer only)
-        run: msbuild PDFQFZ.sln /p:Configuration=Release /p:Platform=AnyCPU /p:PdfiumOnly=true /m
+        run: msbuild PDFQFZ.sln /p:Configuration=Release /p:PdfiumOnly=true /m
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
