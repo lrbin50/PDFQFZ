@@ -5,6 +5,9 @@ on:
     branches: [ master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: windows-latest
@@ -29,3 +32,17 @@ jobs:
           path: |
             PDFQFZ/bin/Release/**
           if-no-files-found: error
+
+      - name: Publish artifact to build branch
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $zip = 'PDFQFZ-pdfium.zip'
+          Compress-Archive -Path 'PDFQFZ/bin/Release/*' -DestinationPath $zip -Force
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout --orphan build-artifact
+          git rm -r --cached . 2>$null
+          git add -f $zip
+          git commit -m "CI build artifact for $env:GITHUB_SHA [skip ci]"
+          git push -f origin build-artifact
