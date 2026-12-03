@@ -60,6 +60,8 @@ namespace PDFQFZ
         string outputPath = "";
         string imgPath = "";
         string previewPath = "";
+        bool alwaysPreview = false;
+        Point previewCenter;
         string signText = "";
         string password = "";
         string pdfpassword = "";
@@ -130,6 +132,8 @@ namespace PDFQFZ
                 string Maxfgs = iniFileHelper.ContentValue(section, "maxfgs");//骑缝章最大分割数
                 string YzIndex = iniFileHelper.ContentValue(section, "yzIndex");//选择的印章索引
                 signText = iniFileHelper.ContentValue(section, "signText");//签名
+                string AlwaysPreview = iniFileHelper.ContentValue(section, "alwaysPreview");//预览区常驻显示
+                alwaysPreview = AlwaysPreview == "1";
 
                 //@loquat 20250920
                 string FixType = iniFileHelper.ContentValue(section, "fixType");//输出结果前后缀类型
@@ -160,7 +164,11 @@ namespace PDFQFZ
             fw = this.Width;
             fh = this.Height;
             collapsedClientWidth = PreviewPanelLayout.GetCollapsedClientWidth(comboPDFlist.Left, 8);
-            expandedClientWidth = this.ClientSize.Width + 517;
+            expandedClientWidth = Math.Max(this.ClientSize.Width + 517, labelPage.Right + 16);
+            previewCenter = new Point(
+                pictureBox1.Location.X + pictureBox1.Width / 2,
+                pictureBox1.Location.Y + pictureBox1.Height / 2);
+            chkAlwaysPreview.Checked = alwaysPreview;
             ApplyPreviewPanelLayout(yzType, qfzType);
             comboType.SelectedIndex = wjType;
             comboQfz.SelectedIndex = qfzType;
@@ -1869,18 +1877,22 @@ namespace PDFQFZ
                 return;
             }
 
-            Point point = new Point(pictureBox1.Location.X + pictureBox1.Width / 2, pictureBox1.Location.Y + pictureBox1.Height / 2);
+            // 预览区按当前窗口可用空间自适应，避免页面或提示图被右侧/底部裁切。
+            int halfWidth = Math.Max(60, Math.Min(previewCenter.X - 8, this.ClientSize.Width - previewCenter.X - 8));
+            int halfHeight = Math.Max(60, Math.Min(previewCenter.Y - 8, this.ClientSize.Height - previewCenter.Y - 8));
+            int fitLimit = Math.Min(maximg, Math.Min(halfWidth * 2, halfHeight * 2));
+
             if (pageImage.Width < pageImage.Height)
             {
-                pictureBox1.Height = maximg;
+                pictureBox1.Height = fitLimit;
                 pictureBox1.Width = pictureBox1.Height * pageImage.Width / pageImage.Height;
             }
             else
             {
-                pictureBox1.Width = maximg;
+                pictureBox1.Width = fitLimit;
                 pictureBox1.Height = pictureBox1.Width * pageImage.Height / pageImage.Width;
             }
-            pictureBox1.Location = new Point(point.X - pictureBox1.Width / 2, point.Y - pictureBox1.Height / 2);
+            pictureBox1.Location = new Point(previewCenter.X - pictureBox1.Width / 2, previewCenter.Y - pictureBox1.Height / 2);
             pictureBox1.Image = pageImage;
             labelPage.Text = imgStartPage + "/" + imgPageCount;
             pictureBox2.Visible = true;
@@ -2630,9 +2642,21 @@ namespace PDFQFZ
 
         private void ApplyPreviewPanelLayout(int stampType, int seamStampType)
         {
-            bool showPreviewPanel = PreviewPanelLayout.ShouldShowPreviewPanel(stampType, seamStampType);
+            bool showPreviewPanel = alwaysPreview || PreviewPanelLayout.ShouldShowPreviewPanel(stampType, seamStampType);
             int targetClientWidth = showPreviewPanel ? expandedClientWidth : collapsedClientWidth;
             this.ClientSize = new Size(targetClientWidth, this.ClientSize.Height);
+        }
+
+        private void chkAlwaysPreview_CheckedChanged(object sender, EventArgs e)
+        {
+            alwaysPreview = chkAlwaysPreview.Checked;
+            IniFileHelper iniFileHelper = new IniFileHelper(strIniFilePath);
+            iniFileHelper.WriteIniString("config", "alwaysPreview", alwaysPreview ? "1" : "0");
+            ApplyPreviewPanelLayout(comboYz.SelectedIndex, comboQfz.SelectedIndex);
+            if (viewPdfimgs != null && previewPageCache != null)
+            {
+                _ = viewPDFPage();
+            }
         }
         //只允许录入数字
         private void txtAllow_KeyPress(object sender, KeyPressEventArgs e)

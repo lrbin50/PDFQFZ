@@ -89,6 +89,7 @@ namespace PDFQFZ
             this.checkMultiple = new System.Windows.Forms.CheckBox();
             this.checkRandom = new System.Windows.Forms.CheckBox();
             this.cbxTransColor = new System.Windows.Forms.CheckBox();
+            this.chkAlwaysPreview = new System.Windows.Forms.CheckBox();
             this.txtAllow = new System.Windows.Forms.TextBox();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox2)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
@@ -670,6 +671,18 @@ namespace PDFQFZ
             this.cbxTransColor.UseVisualStyleBackColor = true;
             this.cbxTransColor.CheckedChanged += new System.EventHandler(this.previewOverlayStyle_Changed);
             // 
+            // chkAlwaysPreview
+            // 
+            this.chkAlwaysPreview.AutoSize = true;
+            this.chkAlwaysPreview.Font = new System.Drawing.Font("微软雅黑", 10.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
+            this.chkAlwaysPreview.Location = new System.Drawing.Point(260, 402);
+            this.chkAlwaysPreview.Name = "chkAlwaysPreview";
+            this.chkAlwaysPreview.Size = new System.Drawing.Size(132, 24);
+            this.chkAlwaysPreview.TabIndex = 59;
+            this.chkAlwaysPreview.Text = "预览区常驻显示";
+            this.chkAlwaysPreview.UseVisualStyleBackColor = true;
+            this.chkAlwaysPreview.CheckedChanged += new System.EventHandler(this.chkAlwaysPreview_CheckedChanged);
+            // 
             // txtAllow
             // 
             this.txtAllow.Font = new System.Drawing.Font("微软雅黑", 10.5F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
@@ -689,6 +702,7 @@ namespace PDFQFZ
             this.ClientSize = new System.Drawing.Size(469, 561);
             this.Controls.Add(this.checkRandom);
             this.Controls.Add(this.cbxTransColor);
+            this.Controls.Add(this.chkAlwaysPreview);
             this.Controls.Add(this.checkMultiple);
             this.Controls.Add(this.progressBar1);
             this.Controls.Add(this.comboBoxPages);
