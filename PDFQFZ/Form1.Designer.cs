@@ -476,6 +476,9 @@ namespace PDFQFZ
             this.pictureBox1.TabIndex = 13;
             this.pictureBox1.TabStop = false;
             this.pictureBox1.Click += new System.EventHandler(this.pictureBox1_Click);
+            this.pictureBox1.MouseDown += new System.Windows.Forms.MouseEventHandler(this.pictureBox1_MouseDown);
+            this.pictureBox1.MouseMove += new System.Windows.Forms.MouseEventHandler(this.pictureBox1_MouseMove);
+            this.pictureBox1.MouseUp += new System.Windows.Forms.MouseEventHandler(this.pictureBox1_MouseUp);
             // 
             // textRotation
             // 
@@ -712,11 +715,69 @@ namespace PDFQFZ
             this.txtAllow.TextChanged += new System.EventHandler(this.txtAllow_TextChanged);
             this.txtAllow.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.txtAllow_KeyPress);
             // 
+            // panelPreviewTools
+            // 
+            this.panelPreviewTools.BackColor = System.Drawing.Color.Transparent;
+            this.panelPreviewTools.Controls.Add(this.btnPreviewPan);
+            this.panelPreviewTools.Controls.Add(this.btnPreviewFit);
+            this.panelPreviewTools.Controls.Add(this.btnPreviewZoomOut);
+            this.panelPreviewTools.Controls.Add(this.btnPreviewZoomIn);
+            this.panelPreviewTools.Location = new System.Drawing.Point(1050, 50);
+            this.panelPreviewTools.Name = "panelPreviewTools";
+            this.panelPreviewTools.Size = new System.Drawing.Size(148, 28);
+            this.panelPreviewTools.TabIndex = 59;
+            this.panelPreviewTools.Visible = false;
+            // 
+            // btnPreviewZoomIn
+            // 
+            this.btnPreviewZoomIn.Font = new System.Drawing.Font("微软雅黑", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
+            this.btnPreviewZoomIn.Location = new System.Drawing.Point(0, 0);
+            this.btnPreviewZoomIn.Name = "btnPreviewZoomIn";
+            this.btnPreviewZoomIn.Size = new System.Drawing.Size(28, 28);
+            this.btnPreviewZoomIn.TabIndex = 0;
+            this.btnPreviewZoomIn.Text = "+";
+            this.btnPreviewZoomIn.UseVisualStyleBackColor = true;
+            this.btnPreviewZoomIn.Click += new System.EventHandler(this.btnPreviewZoomIn_Click);
+            // 
+            // btnPreviewZoomOut
+            // 
+            this.btnPreviewZoomOut.Font = new System.Drawing.Font("微软雅黑", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
+            this.btnPreviewZoomOut.Location = new System.Drawing.Point(32, 0);
+            this.btnPreviewZoomOut.Name = "btnPreviewZoomOut";
+            this.btnPreviewZoomOut.Size = new System.Drawing.Size(28, 28);
+            this.btnPreviewZoomOut.TabIndex = 1;
+            this.btnPreviewZoomOut.Text = "-";
+            this.btnPreviewZoomOut.UseVisualStyleBackColor = true;
+            this.btnPreviewZoomOut.Click += new System.EventHandler(this.btnPreviewZoomOut_Click);
+            // 
+            // btnPreviewFit
+            // 
+            this.btnPreviewFit.Font = new System.Drawing.Font("微软雅黑", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
+            this.btnPreviewFit.Location = new System.Drawing.Point(64, 0);
+            this.btnPreviewFit.Name = "btnPreviewFit";
+            this.btnPreviewFit.Size = new System.Drawing.Size(46, 28);
+            this.btnPreviewFit.TabIndex = 2;
+            this.btnPreviewFit.Text = "适应";
+            this.btnPreviewFit.UseVisualStyleBackColor = true;
+            this.btnPreviewFit.Click += new System.EventHandler(this.btnPreviewFit_Click);
+            // 
+            // btnPreviewPan
+            // 
+            this.btnPreviewPan.Font = new System.Drawing.Font("微软雅黑", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
+            this.btnPreviewPan.Location = new System.Drawing.Point(114, 0);
+            this.btnPreviewPan.Name = "btnPreviewPan";
+            this.btnPreviewPan.Size = new System.Drawing.Size(34, 28);
+            this.btnPreviewPan.TabIndex = 3;
+            this.btnPreviewPan.Text = "移动";
+            this.btnPreviewPan.UseVisualStyleBackColor = true;
+            this.btnPreviewPan.Click += new System.EventHandler(this.btnPreviewPan_Click);
+            // 
             // Form1
             // 
             this.AllowDrop = true;
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 12F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.MouseWheel += new System.Windows.Forms.MouseEventHandler(this.Form1_MouseWheel);
             this.ClientSize = new System.Drawing.Size(469, 561);
             this.Controls.Add(this.checkRandom);
             this.Controls.Add(this.cbxTransColor);
@@ -761,6 +822,7 @@ namespace PDFQFZ
             this.Controls.Add(this.textPy);
             this.Controls.Add(this.textPx);
             this.Controls.Add(this.pictureBox1);
+            this.Controls.Add(this.panelPreviewTools);
             this.Controls.Add(this.comboYz);
             this.Controls.Add(this.log);
             this.Controls.Add(this.label3);
@@ -823,6 +885,11 @@ namespace PDFQFZ
         private System.Windows.Forms.Label labelPage;
         private System.Windows.Forms.PictureBox pictureBox2;
         private System.Windows.Forms.PictureBox pictureBox3;
+        private System.Windows.Forms.Panel panelPreviewTools;
+        private System.Windows.Forms.Button btnPreviewZoomIn;
+        private System.Windows.Forms.Button btnPreviewZoomOut;
+        private System.Windows.Forms.Button btnPreviewFit;
+        private System.Windows.Forms.Button btnPreviewPan;
         private System.Windows.Forms.TextBox textRotation;
         private System.Windows.Forms.Label label10;
         private System.Windows.Forms.Label label9;

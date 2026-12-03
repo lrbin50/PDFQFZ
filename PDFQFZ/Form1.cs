@@ -62,6 +62,16 @@ namespace PDFQFZ
         string previewPath = "";
         bool alwaysPreview = false;
         Point previewCenter;
+        const float PreviewZoomMin = 0.5f;
+        const float PreviewZoomMax = 4f;
+        float previewZoom = 1f;
+        Point previewPan = Point.Empty;
+        Size previewBaseSize = Size.Empty;
+        Point previewBaseLocation = Point.Empty;
+        bool previewPanMode = false;
+        bool previewDragging = false;
+        Point previewDragStart = Point.Empty;
+        Point previewPanStart = Point.Empty;
         string signText = "";
         string password = "";
         string pdfpassword = "";
@@ -1815,6 +1825,11 @@ namespace PDFQFZ
         //预览图定位，点击大图片控件的位置，定义小图片控件的位置
         private void pictureBox1_Click(object sender, EventArgs e)
         {
+            if (previewPanMode)
+            {
+                return;
+            }
+
             try
             {
                 Point pt = pictureBox1.PointToClient(Control.MousePosition); //先记录鼠标位置
@@ -1904,17 +1919,19 @@ namespace PDFQFZ
             int halfHeight = Math.Max(60, Math.Min(previewCenter.Y - 8, this.ClientSize.Height - previewCenter.Y - 8));
             int fitLimit = Math.Min(maximg, Math.Min(halfWidth * 2, halfHeight * 2));
 
+            Size baseSize;
             if (pageImage.Width < pageImage.Height)
             {
-                pictureBox1.Height = fitLimit;
-                pictureBox1.Width = pictureBox1.Height * pageImage.Width / pageImage.Height;
+                int baseHeight = fitLimit;
+                baseSize = new Size(baseHeight * pageImage.Width / pageImage.Height, baseHeight);
             }
             else
             {
-                pictureBox1.Width = fitLimit;
-                pictureBox1.Height = pictureBox1.Width * pageImage.Height / pageImage.Width;
+                int baseWidth = fitLimit;
+                baseSize = new Size(baseWidth, baseWidth * pageImage.Height / pageImage.Width);
             }
-            pictureBox1.Location = new Point(previewCenter.X - pictureBox1.Width / 2, previewCenter.Y - pictureBox1.Height / 2);
+            Point baseLocation = new Point(previewCenter.X - baseSize.Width / 2, previewCenter.Y - baseSize.Height / 2);
+            ApplyPreviewTransform(baseSize, baseLocation);
             pictureBox1.Image = pageImage;
             labelPage.Text = imgStartPage + "/" + imgPageCount;
             pictureBox2.Visible = true;
@@ -2250,6 +2267,7 @@ namespace PDFQFZ
             g.FillRectangle(Brushes.White, new System.Drawing.Rectangle(0, 0, 358, 500));
             g.Dispose();
             pictureBox1.Image = bmp;
+            ResetPreviewTransformState();
             ApplyIdleStampOverlaySize();
             HideSeamSlice();
             buttonUp.Enabled = false;
@@ -2839,11 +2857,183 @@ namespace PDFQFZ
             ApplyPreviewPanelLayout(comboYz.SelectedIndex, comboQfz.SelectedIndex);
         }
 
+        private float ClampPreviewZoom(float value)
+        {
+            return Math.Max(PreviewZoomMin, Math.Min(PreviewZoomMax, value));
+        }
+
+        private void ApplyPreviewTransform(Size baseSize, Point baseLocation)
+        {
+            if (baseSize.Width <= 0 || baseSize.Height <= 0)
+            {
+                return;
+            }
+
+            previewBaseSize = baseSize;
+            previewBaseLocation = baseLocation;
+            ApplyPreviewTransform();
+        }
+
+        private void ApplyPreviewTransform()
+        {
+            if (previewBaseSize.Width <= 0 || previewBaseSize.Height <= 0)
+            {
+                return;
+            }
+
+            previewZoom = ClampPreviewZoom(previewZoom);
+            int width = Math.Max(1, (int)Math.Round(previewBaseSize.Width * previewZoom));
+            int height = Math.Max(1, (int)Math.Round(previewBaseSize.Height * previewZoom));
+            int centerX = previewBaseLocation.X + previewBaseSize.Width / 2;
+            int centerY = previewBaseLocation.Y + previewBaseSize.Height / 2;
+
+            pictureBox1.Size = new Size(width, height);
+            pictureBox1.Location = new Point(centerX - width / 2 + previewPan.X, centerY - height / 2 + previewPan.Y);
+            PositionPreviewTools();
+        }
+
+        private void ResetPreviewTransformState()
+        {
+            previewZoom = 1f;
+            previewPan = Point.Empty;
+            previewBaseSize = Size.Empty;
+            previewBaseLocation = Point.Empty;
+            previewPanMode = false;
+            previewDragging = false;
+            pictureBox1.Cursor = Cursors.Default;
+            btnPreviewPan.BackColor = System.Drawing.SystemColors.Control;
+            PositionPreviewTools();
+        }
+
+        private void PositionPreviewTools()
+        {
+            bool visible = this.ClientSize.Width > collapsedClientWidth + 8;
+            panelPreviewTools.Visible = visible;
+            if (!visible)
+            {
+                return;
+            }
+
+            int x = Math.Max(previewBaseLocation.X, this.ClientSize.Width - panelPreviewTools.Width - 16);
+            int y = Math.Max(8, pictureBox1.Top);
+            panelPreviewTools.Location = new Point(x, y);
+        }
+
+        private void RefreshPreviewAfterTransform()
+        {
+            ApplyPreviewTransform();
+            RefreshPreviewOverlay();
+            RefreshSeamStampPreview();
+        }
+
+        private void ZoomPreview(float factor, Point clientPoint)
+        {
+            if (pictureBox1.Image == null || previewBaseSize.Width <= 0 || previewBaseSize.Height <= 0)
+            {
+                return;
+            }
+
+            float oldZoom = previewZoom;
+            float newZoom = ClampPreviewZoom(oldZoom * factor);
+            if (Math.Abs(newZoom - oldZoom) < 0.0001f)
+            {
+                return;
+            }
+
+            int oldWidth = Math.Max(1, (int)Math.Round(previewBaseSize.Width * oldZoom));
+            int oldHeight = Math.Max(1, (int)Math.Round(previewBaseSize.Height * oldZoom));
+            float baseX = previewBaseSize.Width / 2f + (clientPoint.X - oldWidth / 2f) / oldZoom;
+            float baseY = previewBaseSize.Height / 2f + (clientPoint.Y - oldHeight / 2f) / oldZoom;
+
+            int newWidth = Math.Max(1, (int)Math.Round(previewBaseSize.Width * newZoom));
+            int newHeight = Math.Max(1, (int)Math.Round(previewBaseSize.Height * newZoom));
+            previewZoom = newZoom;
+            previewPan = new Point(
+                (int)Math.Round(clientPoint.X - newWidth / 2f - (baseX - previewBaseSize.Width / 2f) * newZoom),
+                (int)Math.Round(clientPoint.Y - newHeight / 2f - (baseY - previewBaseSize.Height / 2f) * newZoom));
+
+            RefreshPreviewAfterTransform();
+        }
+
+        private void btnPreviewZoomIn_Click(object sender, EventArgs e)
+        {
+            ZoomPreview(1.2f, new Point(pictureBox1.Width / 2, pictureBox1.Height / 2));
+        }
+
+        private void btnPreviewZoomOut_Click(object sender, EventArgs e)
+        {
+            ZoomPreview(1f / 1.2f, new Point(pictureBox1.Width / 2, pictureBox1.Height / 2));
+        }
+
+        private void btnPreviewFit_Click(object sender, EventArgs e)
+        {
+            previewZoom = 1f;
+            previewPan = Point.Empty;
+            RefreshPreviewAfterTransform();
+        }
+
+        private void btnPreviewPan_Click(object sender, EventArgs e)
+        {
+            previewPanMode = !previewPanMode;
+            pictureBox1.Cursor = previewPanMode ? Cursors.Hand : Cursors.Default;
+            btnPreviewPan.BackColor = previewPanMode
+                ? System.Drawing.Color.FromArgb(229, 241, 251)
+                : System.Drawing.SystemColors.Control;
+        }
+
+        private void Form1_MouseWheel(object sender, MouseEventArgs e)
+        {
+            if (!panelPreviewTools.Visible || pictureBox1.Image == null)
+            {
+                return;
+            }
+
+            Point clientPoint = pictureBox1.PointToClient(Cursor.Position);
+            if (clientPoint.X < 0 || clientPoint.Y < 0 ||
+                clientPoint.X >= pictureBox1.Width || clientPoint.Y >= pictureBox1.Height)
+            {
+                return;
+            }
+
+            ZoomPreview(e.Delta > 0 ? 1.1f : 1f / 1.1f, clientPoint);
+        }
+
+        private void pictureBox1_MouseDown(object sender, MouseEventArgs e)
+        {
+            if (!previewPanMode)
+            {
+                return;
+            }
+
+            previewDragging = true;
+            previewDragStart = e.Location;
+            previewPanStart = previewPan;
+        }
+
+        private void pictureBox1_MouseMove(object sender, MouseEventArgs e)
+        {
+            if (!previewDragging)
+            {
+                return;
+            }
+
+            previewPan = new Point(
+                previewPanStart.X + e.X - previewDragStart.X,
+                previewPanStart.Y + e.Y - previewDragStart.Y);
+            RefreshPreviewAfterTransform();
+        }
+
+        private void pictureBox1_MouseUp(object sender, MouseEventArgs e)
+        {
+            previewDragging = false;
+        }
+
         private void ApplyPreviewPanelLayout(int stampType, int seamStampType)
         {
             bool showPreviewPanel = alwaysPreview || PreviewPanelLayout.ShouldShowPreviewPanel(stampType, seamStampType);
             int targetClientWidth = showPreviewPanel ? expandedClientWidth : collapsedClientWidth;
             this.ClientSize = new Size(targetClientWidth, this.ClientSize.Height);
+            PositionPreviewTools();
         }
 
         private void chkAlwaysPreview_CheckedChanged(object sender, EventArgs e)

@@ -14,10 +14,13 @@ public sealed class PreviewPanelLayoutTests
     }
 
     [Fact]
-    public void ShouldShowPreviewPanel_ReturnsTrueOnlyWhenStampPreviewIsNeeded()
+    public void ShouldShowPreviewPanel_OpensForAnySeamStampSelection()
     {
         Assert.False(PreviewPanelLayout.ShouldShowPreviewPanel(0, 1));
         Assert.True(PreviewPanelLayout.ShouldShowPreviewPanel(1, 1));
+        Assert.True(PreviewPanelLayout.ShouldShowPreviewPanel(0, 0));
+        Assert.True(PreviewPanelLayout.ShouldShowPreviewPanel(0, 2));
+        Assert.True(PreviewPanelLayout.ShouldShowPreviewPanel(0, 3));
         Assert.True(PreviewPanelLayout.ShouldShowPreviewPanel(0, 4));
     }
 }
