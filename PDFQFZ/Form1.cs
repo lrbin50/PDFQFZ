@@ -2941,11 +2941,11 @@ namespace PDFQFZ
 
             if (right > left && bottom > top)
             {
-                pictureBox1.Region = new Region(new Rectangle(left, top, right - left, bottom - top));
+                pictureBox1.Region = new Region(new System.Drawing.Rectangle(left, top, right - left, bottom - top));
             }
             else
             {
-                pictureBox1.Region = new Region(Rectangle.Empty);
+                pictureBox1.Region = new Region(System.Drawing.Rectangle.Empty);
             }
         }
 
