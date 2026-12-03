@@ -111,6 +111,7 @@ namespace PDFQFZ
         public Form1(string[] args)
         {
             InitializeComponent();
+            InitializePreviewToolButtons();
             this.KeyDown += Esc_Key_Down;//接受键盘ESC响应
             // 在这里处理命令行参数
             commandLinePdfFiles = CommandLineFileLoader.CollectExistingPdfFiles(args);
@@ -2867,6 +2868,25 @@ namespace PDFQFZ
             }
         }
 
+        private void InitializePreviewToolButtons()
+        {
+            btnPreviewZoomIn.Image = PreviewToolIcons.CreateZoomIn();
+            btnPreviewZoomOut.Image = PreviewToolIcons.CreateZoomOut();
+            btnPreviewFit.Image = PreviewToolIcons.CreateFit();
+            btnPreviewPan.Image = PreviewToolIcons.CreatePan();
+
+            tip.SetToolTip(btnPreviewZoomIn, "放大");
+            tip.SetToolTip(btnPreviewZoomOut, "缩小");
+            tip.SetToolTip(btnPreviewFit, "适应窗口");
+            tip.SetToolTip(btnPreviewPan, "移动（开关）");
+
+            panelPreviewTools.BringToFront();
+            btnPreviewZoomIn.BringToFront();
+            btnPreviewZoomOut.BringToFront();
+            btnPreviewFit.BringToFront();
+            btnPreviewPan.BringToFront();
+        }
+
         private float ClampPreviewZoom(float value)
         {
             return Math.Max(PreviewZoomMin, Math.Min(PreviewZoomMax, value));
@@ -2899,7 +2919,34 @@ namespace PDFQFZ
 
             pictureBox1.Size = new Size(width, height);
             pictureBox1.Location = new Point(centerX - width / 2 + previewPan.X, centerY - height / 2 + previewPan.Y);
+            ApplyPreviewClipRegion();
             PositionPreviewTools();
+        }
+
+        /// <summary>
+        /// 把 PDF 预览的可见区域限制在预览区内，放大/平移后超出部分不再绘制，
+        /// 避免盖住左侧配置区。Region 坐标相对 pictureBox1 自身。
+        /// </summary>
+        private void ApplyPreviewClipRegion()
+        {
+            int previewLeft = collapsedClientWidth;
+            int previewTop = 0;
+            int previewRight = this.ClientSize.Width;
+            int previewBottom = this.ClientSize.Height;
+
+            int left = Math.Max(0, previewLeft - pictureBox1.Left);
+            int top = Math.Max(0, previewTop - pictureBox1.Top);
+            int right = Math.Min(pictureBox1.Width, previewRight - pictureBox1.Left);
+            int bottom = Math.Min(pictureBox1.Height, previewBottom - pictureBox1.Top);
+
+            if (right > left && bottom > top)
+            {
+                pictureBox1.Region = new Region(new Rectangle(left, top, right - left, bottom - top));
+            }
+            else
+            {
+                pictureBox1.Region = new Region(Rectangle.Empty);
+            }
         }
 
         private void ResetPreviewTransformState()
@@ -2924,9 +2971,12 @@ namespace PDFQFZ
                 return;
             }
 
-            int x = Math.Max(previewBaseLocation.X, this.ClientSize.Width - panelPreviewTools.Width - 16);
-            int y = Math.Max(8, pictureBox1.Top);
+            // 固定在预览区右下角，悬浮在 PDF 之上；不跟随页面缩放/平移。
+            int margin = 10;
+            int x = Math.Max(collapsedClientWidth + 8, this.ClientSize.Width - panelPreviewTools.Width - margin);
+            int y = Math.Max(margin, this.ClientSize.Height - panelPreviewTools.Height - margin);
             panelPreviewTools.Location = new Point(x, y);
+            panelPreviewTools.BringToFront();
         }
 
         private void RefreshPreviewAfterTransform()
@@ -2998,13 +3048,17 @@ namespace PDFQFZ
                 return;
             }
 
-            Point clientPoint = pictureBox1.PointToClient(Cursor.Position);
-            if (clientPoint.X < 0 || clientPoint.Y < 0 ||
-                clientPoint.X >= pictureBox1.Width || clientPoint.Y >= pictureBox1.Height)
+            // 只在预览区矩形内响应滚轮，避免放大后不可见区域仍触发缩放。
+            Point screenPoint = Cursor.Position;
+            Point previewScreen = this.PointToScreen(new Point(collapsedClientWidth, 0));
+            if (screenPoint.X < previewScreen.X || screenPoint.Y < previewScreen.Y ||
+                screenPoint.X > this.PointToScreen(new Point(this.ClientSize.Width, this.ClientSize.Height)).X ||
+                screenPoint.Y > this.PointToScreen(new Point(this.ClientSize.Width, this.ClientSize.Height)).Y)
             {
                 return;
             }
 
+            Point clientPoint = pictureBox1.PointToClient(screenPoint);
             ZoomPreview(e.Delta > 0 ? 1.1f : 1f / 1.1f, clientPoint);
         }
 

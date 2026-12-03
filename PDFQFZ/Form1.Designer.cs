@@ -727,53 +727,53 @@ namespace PDFQFZ
             this.panelPreviewTools.Controls.Add(this.btnPreviewFit);
             this.panelPreviewTools.Controls.Add(this.btnPreviewZoomOut);
             this.panelPreviewTools.Controls.Add(this.btnPreviewZoomIn);
-            this.panelPreviewTools.Location = new System.Drawing.Point(1050, 50);
+            this.panelPreviewTools.Location = new System.Drawing.Point(950, 450);
             this.panelPreviewTools.Name = "panelPreviewTools";
-            this.panelPreviewTools.Size = new System.Drawing.Size(148, 28);
+            this.panelPreviewTools.Size = new System.Drawing.Size(24, 92);
             this.panelPreviewTools.TabIndex = 59;
             this.panelPreviewTools.Visible = false;
             // 
             // btnPreviewZoomIn
             // 
-            this.btnPreviewZoomIn.Font = new System.Drawing.Font("微软雅黑", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
-            this.btnPreviewZoomIn.Location = new System.Drawing.Point(0, 0);
+            this.btnPreviewZoomIn.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(160)))), ((int)(((byte)(160)))), ((int)(((byte)(160)))));
+            this.btnPreviewZoomIn.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnPreviewZoomIn.Location = new System.Drawing.Point(2, 2);
             this.btnPreviewZoomIn.Name = "btnPreviewZoomIn";
-            this.btnPreviewZoomIn.Size = new System.Drawing.Size(28, 28);
+            this.btnPreviewZoomIn.Size = new System.Drawing.Size(20, 20);
             this.btnPreviewZoomIn.TabIndex = 0;
-            this.btnPreviewZoomIn.Text = "+";
             this.btnPreviewZoomIn.UseVisualStyleBackColor = true;
             this.btnPreviewZoomIn.Click += new System.EventHandler(this.btnPreviewZoomIn_Click);
             // 
             // btnPreviewZoomOut
             // 
-            this.btnPreviewZoomOut.Font = new System.Drawing.Font("微软雅黑", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
-            this.btnPreviewZoomOut.Location = new System.Drawing.Point(32, 0);
+            this.btnPreviewZoomOut.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(160)))), ((int)(((byte)(160)))), ((int)(((byte)(160)))));
+            this.btnPreviewZoomOut.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnPreviewZoomOut.Location = new System.Drawing.Point(2, 24);
             this.btnPreviewZoomOut.Name = "btnPreviewZoomOut";
-            this.btnPreviewZoomOut.Size = new System.Drawing.Size(28, 28);
+            this.btnPreviewZoomOut.Size = new System.Drawing.Size(20, 20);
             this.btnPreviewZoomOut.TabIndex = 1;
-            this.btnPreviewZoomOut.Text = "-";
             this.btnPreviewZoomOut.UseVisualStyleBackColor = true;
             this.btnPreviewZoomOut.Click += new System.EventHandler(this.btnPreviewZoomOut_Click);
             // 
             // btnPreviewFit
             // 
-            this.btnPreviewFit.Font = new System.Drawing.Font("微软雅黑", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
-            this.btnPreviewFit.Location = new System.Drawing.Point(64, 0);
+            this.btnPreviewFit.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(160)))), ((int)(((byte)(160)))), ((int)(((byte)(160)))));
+            this.btnPreviewFit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnPreviewFit.Location = new System.Drawing.Point(2, 46);
             this.btnPreviewFit.Name = "btnPreviewFit";
-            this.btnPreviewFit.Size = new System.Drawing.Size(46, 28);
+            this.btnPreviewFit.Size = new System.Drawing.Size(20, 20);
             this.btnPreviewFit.TabIndex = 2;
-            this.btnPreviewFit.Text = "适应";
             this.btnPreviewFit.UseVisualStyleBackColor = true;
             this.btnPreviewFit.Click += new System.EventHandler(this.btnPreviewFit_Click);
             // 
             // btnPreviewPan
             // 
-            this.btnPreviewPan.Font = new System.Drawing.Font("微软雅黑", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(134)));
-            this.btnPreviewPan.Location = new System.Drawing.Point(114, 0);
+            this.btnPreviewPan.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(160)))), ((int)(((byte)(160)))), ((int)(((byte)(160)))));
+            this.btnPreviewPan.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnPreviewPan.Location = new System.Drawing.Point(2, 68);
             this.btnPreviewPan.Name = "btnPreviewPan";
-            this.btnPreviewPan.Size = new System.Drawing.Size(34, 28);
+            this.btnPreviewPan.Size = new System.Drawing.Size(20, 20);
             this.btnPreviewPan.TabIndex = 3;
-            this.btnPreviewPan.Text = "移动";
             this.btnPreviewPan.UseVisualStyleBackColor = true;
             this.btnPreviewPan.Click += new System.EventHandler(this.btnPreviewPan_Click);
             // 
