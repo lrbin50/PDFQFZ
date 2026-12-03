@@ -91,6 +91,11 @@ namespace PDFQFZ
             this.checkRandom = new System.Windows.Forms.CheckBox();
             this.cbxTransColor = new System.Windows.Forms.CheckBox();
             this.chkAlwaysPreview = new System.Windows.Forms.CheckBox();
+            this.panelPreviewTools = new System.Windows.Forms.Panel();
+            this.btnPreviewZoomIn = new System.Windows.Forms.Button();
+            this.btnPreviewZoomOut = new System.Windows.Forms.Button();
+            this.btnPreviewFit = new System.Windows.Forms.Button();
+            this.btnPreviewPan = new System.Windows.Forms.Button();
             this.txtAllow = new System.Windows.Forms.TextBox();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox2)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox3)).BeginInit();
