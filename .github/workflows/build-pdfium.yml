@@ -1,0 +1,31 @@
+name: Build PDFQFZ (PdfiumViewer only)
+
+on:
+  push:
+    branches: [ master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Restore NuGet packages
+        run: msbuild PDFQFZ.sln /t:Restore /p:PdfiumOnly=true
+
+      - name: Build (PdfiumViewer only)
+        run: msbuild PDFQFZ.sln /p:Configuration=Release /p:Platform=AnyCPU /p:PdfiumOnly=true /m
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PDFQFZ-pdfium
+          path: |
+            PDFQFZ/bin/Release/**
+          if-no-files-found: error
