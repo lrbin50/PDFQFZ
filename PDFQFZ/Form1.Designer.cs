@@ -821,6 +821,7 @@ namespace PDFQFZ
         private System.Windows.Forms.CheckBox checkMultiple;
         private System.Windows.Forms.CheckBox checkRandom;
         private System.Windows.Forms.CheckBox cbxTransColor;
+        private System.Windows.Forms.CheckBox chkAlwaysPreview;
         private System.Windows.Forms.TextBox txtAllow;
     }
 }
