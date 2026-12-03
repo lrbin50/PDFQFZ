@@ -89,6 +89,7 @@ namespace PDFQFZ
         string cachedTransparentStampKey = "";
         readonly object transparentStampCacheSync = new object();
         readonly PreviewOverlayRequestGate previewOverlayRequestGate = new PreviewOverlayRequestGate();
+        readonly PreviewOverlayRequestGate seamPreviewRequestGate = new PreviewOverlayRequestGate();
         X509Certificate2 cert = null;        //证书
         float xzbl = 1f;                     //旋转图片导致长宽变化的比例
         private string strIniFilePath = $@"{Application.StartupPath}\config.ini";//获取INI文件路径
@@ -197,6 +198,8 @@ namespace PDFQFZ
 
             pictureBox2.Parent = this.pictureBox1;//设置盖章预览图片的父控件为盖章预览框
             pictureBox2.Location = new Point(220, 380);//盖章预览图片位置
+            pictureBox3.Parent = this.pictureBox1;//骑缝章切片的父控件同样为预览框
+            pictureBox3.Visible = false;
             ApplyIdleStampOverlaySize();
             if (qmType == 0)
             {
@@ -715,6 +718,12 @@ namespace PDFQFZ
                     MessageBox.Show("提示:随意骑缝章和自定义加印章共用右边的预览定位,所以同时使用的时候会冲突,建议分开盖章");
                 }
             }
+
+            // 骑缝章类型切换后实时刷新预览：对应页立即显示/隐藏骑缝章切片
+            if (comboPDFlist.SelectedIndex != -1 && viewPdfimgs != null && previewPageCache != null)
+            {
+                _ = viewPDFPage();
+            }
         }
 
         /// <summary>
@@ -724,7 +733,12 @@ namespace PDFQFZ
         /// <param name="e"></param>
         private void comboYz_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (comboYz.SelectedIndex != -1 && comboYz.SelectedIndex != 0)
+            if (comboYz.SelectedIndex == -1)
+            {
+                return;
+            }
+
+            if (comboYz.SelectedIndex != 0)
             {
                 int index = comboPDFlist.SelectedIndex;
                 int count = comboPDFlist.Items.Count - 1;
@@ -737,6 +751,14 @@ namespace PDFQFZ
                     }
                 }
                 comboPDFlist.SelectedIndex = comboPDFlist.Items.Count - 1;  //加印章时默认选定第一页，尾页加盖除外
+            }
+            else
+            {
+                // 切换到"全都不加印章"时也必须刷新预览，立即去掉普通章
+                if (viewPdfimgs != null && previewPageCache != null && comboPDFlist.SelectedIndex != -1)
+                {
+                    _ = viewPDFPage();
+                }
             }
         }
 
@@ -1922,7 +1944,16 @@ namespace PDFQFZ
                 px = Convert.ToSingle(dr["X"].ToString());
                 py = Convert.ToSingle(dr["Y"].ToString());
             }
+
+            // 印章类型=全都不加印章：普通章不显示（随意骑缝章 qfzType=4 的定位标记除外）。
+            // 放在 dtPos 分支之后，确保之前的定位记录不会让"不盖"仍显示章。
+            if (comboYz.SelectedIndex == 0 && comboQfz.SelectedIndex != 4)
+            {
+                pictureBox2.Visible = false;
+            }
+
             RefreshPreviewOverlay(px, py, pictureBox2.Visible);
+            RefreshSeamStampPreview();
 
             if (imgStartPage == 1)
             {
@@ -2190,6 +2221,7 @@ namespace PDFQFZ
         {
             CancelPreviewOverlayRefresh();
             ReplacePreviewOverlayImage(null);
+            HideSeamSlice();
             pictureBox1.Image = null;
 
             if (previewPageCache != null)
@@ -2219,6 +2251,7 @@ namespace PDFQFZ
             g.Dispose();
             pictureBox1.Image = bmp;
             ApplyIdleStampOverlaySize();
+            HideSeamSlice();
             buttonUp.Enabled = false;
             buttonNext.Enabled = false;
         }
@@ -2268,6 +2301,7 @@ namespace PDFQFZ
             }
 
             RefreshPreviewOverlay();
+            RefreshSeamStampPreview();
         }
 
         private void RefreshPreviewOverlay()
@@ -2426,6 +2460,165 @@ namespace PDFQFZ
             }
         }
 
+        // ===== 骑缝章预览（仅预览，不影响实际盖章输出） =====
+        private int GetPreviewMaxFgs()
+        {
+            return PreviewValueSanitizer.ClampInt(textMaxFgs.Text, 20, 1, 1000);
+        }
+
+        private int GetPreviewWzValue()
+        {
+            return PreviewValueSanitizer.ClampInt(textWzbl.Text, 50, 0, 100);
+        }
+
+        // 按当前界面参数生成骑缝章用的完整印章图（白透明/透明度/旋转），
+        // 与实际盖章 button1_Click 里对 imgYz 的处理保持一致。
+        private Bitmap BuildSeamSourceStamp(string stampPath, out float ratio)
+        {
+            ratio = 1f;
+            if (string.IsNullOrWhiteSpace(stampPath) || !File.Exists(stampPath))
+            {
+                return null;
+            }
+
+            Bitmap working;
+            if (cbxTransColor.Checked)
+            {
+                working = GetTransparentPreviewStamp(stampPath, GetWhiteTransparencyTolerance());
+            }
+            else
+            {
+                working = new Bitmap(stampPath);
+            }
+
+            int opacity = GetPreviewOpacityValue();
+            if (opacity < 100)
+            {
+                Bitmap processed = SetImageOpacity(working, opacity);
+                if (!ReferenceEquals(processed, working))
+                {
+                    working.Dispose();
+                }
+                working = processed;
+            }
+
+            int rotation = GetPreviewRotationValue();
+            if (rotation != 0)
+            {
+                bool original = qbflag == 0;
+                int beforeWidth = working.Width;
+                Bitmap rotated = RotateImg(working, rotation, original);
+                working.Dispose();
+                working = rotated;
+                ratio = 1f * working.Width / beforeWidth;
+            }
+
+            return working;
+        }
+
+        private void SetSeamSlice(Bitmap image, int left, int top, int width, int height)
+        {
+            Bitmap oldImage = pictureBox3.Image as Bitmap;
+            pictureBox3.Image = image;
+            if (oldImage != null && !ReferenceEquals(oldImage, image))
+            {
+                oldImage.Dispose();
+            }
+
+            if (image == null)
+            {
+                pictureBox3.Visible = false;
+                return;
+            }
+
+            pictureBox3.Location = new Point(left, top);
+            pictureBox3.Size = new Size(width, height);
+            pictureBox3.Visible = true;
+        }
+
+        private void HideSeamSlice()
+        {
+            SetSeamSlice(null, 0, 0, 0, 0);
+        }
+
+        // 依据当前页和骑缝章参数，计算并显示对应的骑缝章切片。
+        private void RefreshSeamStampPreview()
+        {
+            int requestId = seamPreviewRequestGate.BeginNext();
+            HideSeamSlice();
+
+            if (viewPdfimgs == null || previewPageCache == null || imgStartPage <= 0 ||
+                pictureBox1.Image == null)
+            {
+                return;
+            }
+
+            int seamType = comboQfz.SelectedIndex;
+            // 用户关注：所有页(0) / 奇数页(2) / 偶数页(3)。随意骑缝章(4)走 dtPos 手动定位，不加(1)不显示。
+            if (seamType != 0 && seamType != 2 && seamType != 3)
+            {
+                return;
+            }
+
+            List<int> seamPages = SeamStampPreviewCalculator.BuildSeamPages(imgPageCount, seamType);
+            if (!seamPages.Contains(imgStartPage))
+            {
+                return;
+            }
+
+            string stampPath = comboBoxYz.SelectedValue == null ? "" : comboBoxYz.SelectedValue.ToString();
+            if (string.IsNullOrWhiteSpace(stampPath) || !File.Exists(stampPath))
+            {
+                return;
+            }
+
+            Bitmap sourceStamp = null;
+            SeamStampSlice slice = null;
+            try
+            {
+                float ratio;
+                sourceStamp = BuildSeamSourceStamp(stampPath, out ratio);
+                if (sourceStamp == null)
+                {
+                    return;
+                }
+
+                int pageW = pictureBox1.Image.Width;
+                int pageH = pictureBox1.Image.Height;
+                slice = SeamStampPreviewCalculator.GetSlice(
+                    sourceStamp, ratio, seamPages, imgStartPage,
+                    GetPreviewMaxFgs(), comboBoxWZ.SelectedIndex, GetPreviewWzValue(),
+                    GetPreviewSizeValue(), pageW, pageH);
+
+                if (!seamPreviewRequestGate.IsCurrent(requestId) || slice == null || slice.Image == null)
+                {
+                    return;
+                }
+
+                float scaleX = (float)pictureBox1.Width / pageW;
+                float scaleY = (float)pictureBox1.Height / pageH;
+                int left = Convert.ToInt32(slice.X * scaleX);
+                int top = Convert.ToInt32((pageH - slice.Y - slice.Height) * scaleY);
+                int width = Math.Max(1, Convert.ToInt32(slice.Width * scaleX));
+                int height = Math.Max(1, Convert.ToInt32(slice.Height * scaleY));
+
+                Bitmap sliceImage = slice.Image;
+                SetSeamSlice(sliceImage, left, top, width, height);
+                slice.Image = null;
+            }
+            finally
+            {
+                if (sourceStamp != null)
+                {
+                    sourceStamp.Dispose();
+                }
+                if (slice != null && slice.Image != null)
+                {
+                    slice.Image.Dispose();
+                }
+            }
+        }
+
         private void ReplacePreviewOverlayImage(Bitmap newImage)
         {
             if (ReferenceEquals(pictureBox2.Image, newImage))
@@ -2473,6 +2666,12 @@ namespace PDFQFZ
                 px = Convert.ToSingle(dr["X"].ToString());
                 py = Convert.ToSingle(dr["Y"].ToString());
                 return true;
+            }
+
+            if (comboYz.SelectedIndex == 0 && comboQfz.SelectedIndex != 4)
+            {
+                // 全都不加印章：普通章隐藏（随意骑缝章用 dtPos 定位，除外）
+                return false;
             }
 
             if (comboYz.SelectedIndex == 4 || comboQfz.SelectedIndex == 4)

@@ -101,6 +101,7 @@
     <Compile Include="Library\StampPlacementPolicy.cs" />
     <Compile Include="Library\StampRenderPolicy.cs" />
     <Compile Include="Library\SeamStampPolicy.cs" />
+    <Compile Include="Library\SeamStampPreviewCalculator.cs" />
     <Compile Include="Library\PreviewOverlayRequestGate.cs" />
     <Compile Include="Library\PreviewStampLayout.cs" />
     <Compile Include="Library\PreviewValueSanitizer.cs" />

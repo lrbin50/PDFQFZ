@@ -69,6 +69,7 @@ namespace PDFQFZ
             this.buttonUp = new System.Windows.Forms.Button();
             this.labelPage = new System.Windows.Forms.Label();
             this.pictureBox2 = new System.Windows.Forms.PictureBox();
+            this.pictureBox3 = new System.Windows.Forms.PictureBox();
             this.pictureBox1 = new System.Windows.Forms.PictureBox();
             this.textRotation = new System.Windows.Forms.TextBox();
             this.label10 = new System.Windows.Forms.Label();
@@ -92,6 +93,7 @@ namespace PDFQFZ
             this.chkAlwaysPreview = new System.Windows.Forms.CheckBox();
             this.txtAllow = new System.Windows.Forms.TextBox();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox2)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.pictureBox3)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             this.SuspendLayout();
             // 
@@ -277,6 +279,7 @@ namespace PDFQFZ
             this.comboBoxWZ.Name = "comboBoxWZ";
             this.comboBoxWZ.Size = new System.Drawing.Size(65, 28);
             this.comboBoxWZ.TabIndex = 22;
+            this.comboBoxWZ.SelectedIndexChanged += new System.EventHandler(this.previewOverlayStyle_Changed);
             // 
             // label6
             // 
@@ -306,6 +309,8 @@ namespace PDFQFZ
             this.textWzbl.Size = new System.Drawing.Size(42, 26);
             this.textWzbl.TabIndex = 24;
             this.textWzbl.Text = "50";
+            this.textWzbl.TextChanged += new System.EventHandler(this.previewOverlayStyle_Changed);
+            this.textWzbl.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.previewUnsigned_KeyPress);
             // 
             // comboType
             // 
@@ -450,6 +455,17 @@ namespace PDFQFZ
             this.pictureBox2.Click += new System.EventHandler(this.pictureBox1_Click);
             this.pictureBox2.DoubleClick += new System.EventHandler(this.pictureBox2_DoubleClick);
             // 
+            // pictureBox3
+            // 
+            this.pictureBox3.BackColor = System.Drawing.Color.Transparent;
+            this.pictureBox3.Location = new System.Drawing.Point(540, 50);
+            this.pictureBox3.Name = "pictureBox3";
+            this.pictureBox3.Size = new System.Drawing.Size(40, 40);
+            this.pictureBox3.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.pictureBox3.TabIndex = 58;
+            this.pictureBox3.TabStop = false;
+            this.pictureBox3.Visible = false;
+            // 
             // pictureBox1
             // 
             this.pictureBox1.Image = ((System.Drawing.Image)(resources.GetObject("pictureBox1.Image")));
@@ -572,6 +588,8 @@ namespace PDFQFZ
             this.textMaxFgs.Size = new System.Drawing.Size(61, 26);
             this.textMaxFgs.TabIndex = 49;
             this.textMaxFgs.Text = "20";
+            this.textMaxFgs.TextChanged += new System.EventHandler(this.previewOverlayStyle_Changed);
+            this.textMaxFgs.KeyPress += new System.Windows.Forms.KeyPressEventHandler(this.previewUnsigned_KeyPress);
             // 
             // label14
             // 
@@ -722,6 +740,7 @@ namespace PDFQFZ
             this.Controls.Add(this.textRotation);
             this.Controls.Add(this.label10);
             this.Controls.Add(this.pictureBox2);
+            this.Controls.Add(this.pictureBox3);
             this.Controls.Add(this.labelPage);
             this.Controls.Add(this.buttonUp);
             this.Controls.Add(this.buttonNext);
@@ -761,6 +780,7 @@ namespace PDFQFZ
             this.Text = "PDF加盖骑缝章(v1.33 AI加强版)";
             this.Load += new System.EventHandler(this.Form1_Load);
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox2)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.pictureBox3)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
@@ -802,6 +822,7 @@ namespace PDFQFZ
         private System.Windows.Forms.Button buttonUp;
         private System.Windows.Forms.Label labelPage;
         private System.Windows.Forms.PictureBox pictureBox2;
+        private System.Windows.Forms.PictureBox pictureBox3;
         private System.Windows.Forms.TextBox textRotation;
         private System.Windows.Forms.Label label10;
         private System.Windows.Forms.Label label9;
