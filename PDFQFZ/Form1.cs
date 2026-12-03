@@ -2849,12 +2849,22 @@ namespace PDFQFZ
         private void comboYz_SelectionChangeCommitted(object sender, EventArgs e)
         {
             ApplyPreviewPanelLayout(comboYz.SelectedIndex, comboQfz.SelectedIndex);
+            // 展开/收起会改变可用空间，重算预览基准尺寸，避免切换模式后页面被算得过小。
+            if (viewPdfimgs != null && previewPageCache != null)
+            {
+                _ = viewPDFPage();
+            }
         }
 
 
         private void comboQfz_SelectionChangeCommitted(object sender, EventArgs e)
         {
             ApplyPreviewPanelLayout(comboYz.SelectedIndex, comboQfz.SelectedIndex);
+            // 选择骑缝章后预览区自动展开，必须按展开后的窗口重新计算预览基准尺寸。
+            if (viewPdfimgs != null && previewPageCache != null)
+            {
+                _ = viewPDFPage();
+            }
         }
 
         private float ClampPreviewZoom(float value)
